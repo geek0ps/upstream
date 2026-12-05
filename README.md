@@ -12,7 +12,8 @@ Monday 06:00 UTC   GitHub Action collects the week's releases (data/tools.yaml)
                    A pull request opens with the draft post
 You                Review and edit the PR, then merge
 On merge           The site deploys to GitHub Pages
-                   Buttondown sees the new item in the RSS feed and emails it
+                   A draft email is created in Buttondown
+You                Check the draft in Buttondown and press Send
 ```
 
 ## Run it locally
@@ -80,9 +81,24 @@ first.
 
 1. Create a Buttondown account and put your username in `hugo.toml` under
    `params.buttondown`. The signup form appears on the site.
-2. In Buttondown, add an RSS automation pointing at
-   `https://<your-site>/posts/index.xml`. The feed carries each issue's full
-   content, so the email matches the post.
+2. Copy your API key from https://buttondown.com/requests and add it to the
+   repo as the secret `BUTTONDOWN_API_KEY`.
+3. That's it. When a new issue is merged, the **Email draft** workflow turns it
+   into an email and saves it in Buttondown as a draft. Nothing is sent until
+   you press Send.
+
+To try it without the API, print the email for any post:
+
+```bash
+.venv/bin/python scripts/email_draft.py content/posts/<date>.md --dry-run
+```
+
+If your site has a custom domain, set the repository variable `SITE_URL` so
+the "Read it on the web" link points to it.
+
+Buttondown can also email new posts straight from the RSS feed
+(`/posts/index.xml`), but that's a paid add-on. The draft workflow does the
+same job on the free plan.
 
 ## Adding a tool
 

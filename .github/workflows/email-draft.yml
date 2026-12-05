@@ -1,0 +1,59 @@
+name: Email draft
+
+# When a new issue lands on main, create a draft email in Buttondown.
+# Nothing is sent: review the draft in Buttondown and press Send.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "content/posts/*.md"
+  workflow_dispatch:
+    inputs:
+      post:
+        description: "Post to draft, e.g. content/posts/2026-12-07.md"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    env:
+      BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+      SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io/{1}', github.repository_owner, github.event.repository.name) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pyyaml
+
+      - name: Find new issues
+        id: posts
+        env:
+          BEFORE: ${{ github.event.before }}
+          INPUT_POST: ${{ inputs.post }}
+        run: |
+          if [ -n "$INPUT_POST" ]; then
+            posts="$INPUT_POST"
+          elif [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+            posts=""
+          else
+            posts=$(git diff --name-only --diff-filter=A "$BEFORE" "$GITHUB_SHA" -- 'content/posts/*.md' | grep -v '_index.md' || true)
+          fi
+          echo "Posts: ${posts:-none}"
+          { echo "list<<EOF"; echo "$posts"; echo "EOF"; } >> "$GITHUB_OUTPUT"
+
+      - name: Create Buttondown drafts
+        if: steps.posts.outputs.list != ''
+        env:
+          POSTS: ${{ steps.posts.outputs.list }}
+        run: |
+          for p in $POSTS; do
+            python scripts/email_draft.py "$p"
+          done
