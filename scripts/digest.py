@@ -68,9 +68,13 @@ Rules:
   - "notable": new features or deprecations worth knowing about, nothing breaks.
   - "fixes": bug fixes, security patches, dependency bumps only.
   - "unclear": the notes don't say enough to tell.
-- headline: at most 12 words, no tool name or version (those are shown already).
-- summary: 1 to 3 short sentences. Write for an engineer, not a marketer.
-  Mention specific flags, resources or commands in backticks.
+- headline: at most 10 words, no tool name or version (those are shown
+  already). Lead with the thing that matters most to an upgrader.
+- changes: 1 to 4 bullet points, most important first. Each is one short
+  sentence (under 25 words) about one change. Name specific flags,
+  resources, settings or commands in backticks. When several version lines
+  are involved, say which ones a bullet applies to (e.g. "1.12 and 1.11:").
+  Skip minor items; one bullet is fine for a small patch.
 - action: what the reader should do, in one sentence, for "breaking" and
   "notable" releases where there is something to do. Otherwise an empty string.
 - Security fixes: mention the CVE id if the notes give one.
@@ -84,10 +88,10 @@ SUMMARY_SCHEMA = {
     "properties": {
         "severity": {"type": "string", "enum": list(SEVERITIES)},
         "headline": {"type": "string"},
-        "summary": {"type": "string"},
+        "changes": {"type": "array", "items": {"type": "string"}},
         "action": {"type": "string"},
     },
-    "required": ["severity", "headline", "summary", "action"],
+    "required": ["severity", "headline", "changes", "action"],
     "additionalProperties": False,
 }
 
@@ -112,7 +116,7 @@ class Update:
     releases: list[Release]  # newest first
     severity: str = "unclear"
     headline: str = ""
-    summary: str = ""
+    changes: list[str] = field(default_factory=list)
     action: str = ""
     notes: list[str] = field(default_factory=list)
 
@@ -248,7 +252,7 @@ def summarise(client, provider: str, model: str, upd: Update) -> None:
     data = json.loads(text)
     upd.severity = data["severity"]
     upd.headline = data["headline"].strip()
-    upd.summary = data["summary"].strip()
+    upd.changes = [c.strip() for c in data["changes"] if c.strip()][:4]
     upd.action = data["action"].strip()
 
 
@@ -261,7 +265,7 @@ def fallback_summary(upd: Update) -> None:
     text = re.sub(r"\s+", " ", text).strip()
     upd.severity = "unclear"
     upd.headline = "See the release notes"
-    upd.summary = (text[:280] + "…") if len(text) > 280 else (text or "No release notes text.")
+    upd.changes = [(text[:280] + "…") if len(text) > 280 else (text or "No release notes text.")]
     upd.action = ""
 
 
@@ -293,19 +297,12 @@ def render_post(updates: list[Update], week_of: datetime, model_label: str) -> s
                 "name": u.tool_name,
                 "severity": u.severity,
                 "versions": [r.version for r in u.releases],
+                "headline": u.headline,
             }
             for u in ranked
         ],
     }
     out = ["---", yaml.safe_dump(front, sort_keys=False, allow_unicode=True).strip(), "---", ""]
-
-    breaking = [u for u in updates if u.severity == "breaking"]
-    if breaking:
-        names = ", ".join(u.label for u in breaking)
-        out.append(f"**The short version:** check {names} before you upgrade. Everything else is safe to read at your own pace.")
-    else:
-        out.append("**The short version:** nothing breaking this week.")
-    out.append("")
 
     def attr(v: str) -> str:
         return v.replace('"', "'")
@@ -325,10 +322,10 @@ def render_post(updates: list[Update], week_of: datetime, model_label: str) -> s
             if u.headline:
                 out.append(f"**{u.headline}**")
                 out.append("")
-            out.append(u.summary)
+            out += [f"- {c}" for c in u.changes]
             out.append("")
             if u.action:
-                out.append(f"**What to do:** {u.action}")
+                out.append(f"> **What to do:** {u.action}")
                 out.append("")
             out.append("{{< /release >}}")
             out.append("")

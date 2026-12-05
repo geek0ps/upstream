@@ -3,24 +3,25 @@
 {{- $tool := .Get "tool" -}}
 {{- $versions := split (.Get "versions") " " -}}
 {{- $repo := "" -}}{{- range hugo.Data.tools.tools }}{{ if eq .id $tool }}{{ $repo = .repo }}{{ end }}{{ end -}}
-<article class="release release--{{ $sev }}">
+{{- $notes := printf "https://github.com/%s/releases/tag/" $repo -}}
+<article class="release release--{{ $sev }}" id="{{ $tool }}">
   <header class="release-head">
-    <h3 class="release-title">
-      <a href="{{ printf "tools/%s/" $tool | relURL }}">{{ .Get "name" }}</a>
-      {{ range $versions }}<a class="release-tag" href="https://github.com/{{ $repo }}/releases/tag/{{ . }}" rel="noopener" title="Release notes for {{ . }}">{{ . }}</a>{{ end }}
-    </h3>
-    <div class="release-meta">
+    <div class="release-title-row">
+      <h3 class="release-title"><a href="{{ printf "tools/%s/" $tool | relURL }}">{{ .Get "name" }}</a></h3>
+      <a class="release-tag release-tag--lg" href="{{ $notes }}{{ index $versions 0 }}" rel="noopener">{{ index $versions 0 }}</a>
       {{ partial "severity-label.html" $sev }}
-      {{ with $repo }}<span class="muted mono small">{{ . }}</span>{{ end }}
-      {{ if gt (len $versions) 1 }}<span class="muted small">{{ len $versions }} releases</span>{{ end }}
-      {{ with .Get "date" }}<span class="muted small">{{ (time .).Format "2 Jan" }}</span>{{ end }}
+    </div>
+    <div class="release-meta">
+      {{ with $repo }}<span class="mono">{{ . }}</span>{{ end }}
+      {{ with .Get "date" }}<span>{{ (time .).Format "2 Jan" }}</span>{{ end }}
+      {{ with after 1 $versions }}<span>also {{ range $i, $v := . }}{{ if $i }}, {{ end }}<a class="mono" href="{{ $notes }}{{ $v }}" rel="noopener">{{ $v }}</a>{{ end }}</span>{{ end }}
     </div>
   </header>
   <div class="release-body">
     {{ .Inner | .Page.RenderString (dict "display" "block") }}
   </div>
   <footer class="release-foot">
-    <span class="muted">Release notes:</span>
-    {{ range $i, $v := $versions }}{{ if $i }}<span class="muted">·</span>{{ end }}<a href="https://github.com/{{ $repo }}/releases/tag/{{ $v }}" rel="noopener">{{ $v }} {{ partial "icon.html" "external" }}</a>{{ end }}
+    <a href="{{ $notes }}{{ index $versions 0 }}" rel="noopener">Release notes {{ partial "icon.html" "external" }}</a>
+    <a class="muted" href="#top">Back to top</a>
   </footer>
 </article>

@@ -8,7 +8,7 @@ teams depend on. A static Hugo site with an email newsletter through
 
 ```text
 Monday 06:00 UTC   GitHub Action collects the week's releases (data/tools.yaml)
-                   An LLM drafts one summary per tool (all its releases that week)
+                   An LLM drafts a headline, a few bullets and an action per tool
                    A pull request opens with the draft post
 You                Review and edit the PR, then merge
 On merge           The site deploys to GitHub Pages
@@ -87,10 +87,10 @@ first.
    into an email and saves it in Buttondown as a draft. Nothing is sent until
    you press Send.
 
-To try it without the API, print the email for any post:
+To preview the email for any post without the API, write it to a file and open it in a browser:
 
 ```bash
-.venv/bin/python scripts/email_draft.py content/posts/<date>.md --dry-run
+.venv/bin/python scripts/email_draft.py content/posts/<date>.md --html preview.html
 ```
 
 If your site has a custom domain, set the repository variable `SITE_URL` so

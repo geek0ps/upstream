@@ -1,18 +1,36 @@
 {{ define "main" }}
 {{ if eq .Section "posts" }}
-{{ $rel := .Params.updates | default slice }}
-{{ $nrel := 0 }}{{ range $rel }}{{ $nrel = add $nrel (len .versions) }}{{ end }}
-<nav class="crumbs small"><a href="{{ "posts/" | relURL }}">Archive</a><span>/</span><span>{{ .Date.Format "2006-01-02" }}</span></nav>
+{{ $upd := .Params.updates | default slice }}
+{{ $nrel := 0 }}{{ range $upd }}{{ $nrel = add $nrel (len .versions) }}{{ end }}
+{{ $nbreak := len (where $upd "severity" "breaking") }}
+<nav class="crumbs small" id="top"><a href="{{ "posts/" | relURL }}">Archive</a><span>/</span><span>{{ .Date.Format "2006-01-02" }}</span></nav>
 <div class="layout-sidebar">
   <article class="post">
     <header class="post-head">
       <h1>{{ .Title }}</h1>
       <div class="post-meta">
         <span>{{ partial "icon.html" "calendar" }}{{ .Date.Format "Monday 2 January 2006" }}</span>
-        <span>{{ partial "icon.html" "tag" }}{{ $nrel }} release{{ if ne $nrel 1 }}s{{ end }} across {{ len $rel }} tool{{ if ne (len $rel) 1 }}s{{ end }}</span>
+        <span>{{ partial "icon.html" "tag" }}{{ $nrel }} release{{ if ne $nrel 1 }}s{{ end }} across {{ len $upd }} tool{{ if ne (len $upd) 1 }}s{{ end }}</span>
         {{ partial "counters.html" . }}
       </div>
     </header>
+
+    <div class="Box glance">
+      <div class="Box-header">
+        <span class="Box-title">{{ partial "icon.html" "pulse" }}At a glance</span>
+        <span class="muted small">{{ if $nbreak }}{{ $nbreak }} need{{ if eq $nbreak 1 }}s{{ end }} attention before you upgrade{{ else }}Nothing breaking this week{{ end }}</span>
+      </div>
+      {{ range $upd }}
+      <a class="Box-row glance-row glance-row--{{ .severity }}" href="#{{ .tool }}">
+        <span class="glance-icon">{{ partial "icon.html" .severity }}</span>
+        <span class="glance-tool">{{ .name }}</span>
+        <code class="release-tag">{{ index .versions 0 }}</code>
+        {{ with after 1 .versions }}<span class="muted small glance-more">+{{ len . }}</span>{{ end }}
+        <span class="glance-headline">{{ .headline | markdownify }}</span>
+      </a>
+      {{ end }}
+    </div>
+
     <div class="markdown">{{ .Content }}</div>
   </article>
 
@@ -21,8 +39,8 @@
       <div class="Box-header"><span class="Box-title">In this issue</span></div>
       {{ $names := dict "breaking" "Breaking changes" "notable" "Worth knowing" "fixes" "Safe to bump" "unclear" "Check the release notes" }}
       {{ range $s := slice "breaking" "notable" "fixes" "unclear" }}
-        {{ $n := len (where $rel "severity" $s) }}
-        {{ if $n }}<a class="Box-row toc-row" href="#{{ index $names $s | anchorize }}">{{ partial "icon.html" $s }}<span>{{ index $names $s }}</span><span class="Counter">{{ $n }}</span></a>{{ end }}
+        {{ $n := len (where $upd "severity" $s) }}
+        {{ if $n }}<a class="Box-row toc-row toc-row--{{ $s }}" href="#{{ index $names $s | anchorize }}">{{ partial "icon.html" $s }}<span>{{ index $names $s }}</span><span class="Counter">{{ $n }}</span></a>{{ end }}
       {{ end }}
       {{ with .GetTerms "tools" }}
       <div class="Box-row topics">{{ range . }}<a class="topic" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}</div>
