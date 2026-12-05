@@ -2,7 +2,7 @@
 {{ if eq .Section "posts" }}
 {{ $rel := .Params.updates | default slice }}
 {{ $nrel := 0 }}{{ range $rel }}{{ $nrel = add $nrel (len .versions) }}{{ end }}
-<nav class="crumbs small"><a href="{{ "/posts/" | relURL }}">Archive</a><span>/</span><span>{{ .Date.Format "2006-01-02" }}</span></nav>
+<nav class="crumbs small"><a href="{{ "posts/" | relURL }}">Archive</a><span>/</span><span>{{ .Date.Format "2006-01-02" }}</span></nav>
 <div class="layout-sidebar">
   <article class="post">
     <header class="post-head">

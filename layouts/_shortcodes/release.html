@@ -6,7 +6,7 @@
 <article class="release release--{{ $sev }}">
   <header class="release-head">
     <h3 class="release-title">
-      <a href="{{ printf "/tools/%s/" $tool | relURL }}">{{ .Get "name" }}</a>
+      <a href="{{ printf "tools/%s/" $tool | relURL }}">{{ .Get "name" }}</a>
       {{ range $versions }}<a class="release-tag" href="https://github.com/{{ $repo }}/releases/tag/{{ . }}" rel="noopener" title="Release notes for {{ . }}">{{ . }}</a>{{ end }}
     </h3>
     <div class="release-meta">

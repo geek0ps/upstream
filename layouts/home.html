@@ -18,7 +18,7 @@
       </div>
       {{ $upd := .Params.updates | default slice }}
       {{ range first 6 $upd }}
-      <a class="Box-row rel-row" href="{{ printf "/tools/%s/" .tool | relURL }}">
+      <a class="Box-row rel-row" href="{{ printf "tools/%s/" .tool | relURL }}">
         <span class="rel-name">{{ .name }}</span>
         <code class="release-tag">{{ index .versions 0 }}</code>
         {{ with after 1 .versions }}<span class="muted small">+{{ len . }}</span>{{ end }}
@@ -50,7 +50,7 @@
 <section class="section">
   <div class="section-head">
     <h2>Tools we follow</h2>
-    <a class="small" href="{{ "/tools/" | relURL }}">See all tools {{ partial "icon.html" "arrow" }}</a>
+    <a class="small" href="{{ "tools/" | relURL }}">See all tools {{ partial "icon.html" "arrow" }}</a>
   </div>
   <div class="repo-grid">
     {{ range first 6 $tools }}{{ partial "tool-card.html" (dict "tool" . "page" (site.GetPage (printf "/tools/%s" .id))) }}{{ end }}
@@ -61,7 +61,7 @@
 <section class="section">
   <div class="section-head">
     <h2>Recent issues</h2>
-    <a class="small" href="{{ "/posts/" | relURL }}">Archive {{ partial "icon.html" "arrow" }}</a>
+    <a class="small" href="{{ "posts/" | relURL }}">Archive {{ partial "icon.html" "arrow" }}</a>
   </div>
   {{ partial "post-list.html" (first 5 .) }}
 </section>

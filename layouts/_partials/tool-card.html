@@ -1,7 +1,7 @@
 {{- /* Context: dict "tool" (tools.yaml entry) "page" (term page or nil) */ -}}
 {{- $t := .tool -}}
 {{- $n := 0 }}{{ with .page }}{{ $n = len .Pages }}{{ end -}}
-<a class="repo-card" href="{{ printf "/tools/%s/" $t.id | relURL }}">
+<a class="repo-card" href="{{ printf "tools/%s/" $t.id | relURL }}">
   <span class="repo-card-title">{{ partial "icon.html" "repo" }}<span>{{ $t.name }}</span></span>
   <span class="muted mono small">{{ $t.repo }}</span>
   <span class="repo-card-meta small muted">

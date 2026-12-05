@@ -14,14 +14,14 @@
 <body>
   <header class="Header">
     <div class="container Header-inner">
-      <a class="Header-brand" href="{{ "/" | relURL }}">{{ partial "logo.html" . }}<span>{{ site.Title }}</span></a>
+      <a class="Header-brand" href="{{ site.Home.RelPermalink }}">{{ partial "logo.html" . }}<span>{{ site.Title }}</span></a>
       <nav class="Header-nav" aria-label="Main">
         {{ $cur := . }}
         {{ range site.Menus.main }}<a href="{{ .URL }}"{{ if or ($cur.IsMenuCurrent "main" .) ($cur.HasMenuCurrent "main" .) }} aria-current="page"{{ end }}>{{ .Name }}</a>{{ end }}
       </nav>
       <div class="Header-actions">
-        <a class="btn btn-sm btn-invisible" href="{{ "/posts/index.xml" | relURL }}" title="RSS feed">{{ partial "icon.html" "rss" }}<span class="hide-sm">RSS</span></a>
-        <a class="btn btn-sm btn-primary" href="{{ "/#subscribe" | relURL }}">{{ partial "icon.html" "mail" }}Subscribe</a>
+        <a class="btn btn-sm btn-invisible" href="{{ "posts/index.xml" | relURL }}" title="RSS feed">{{ partial "icon.html" "rss" }}<span class="hide-sm">RSS</span></a>
+        <a class="btn btn-sm btn-primary" href="{{ "#subscribe" | relURL }}">{{ partial "icon.html" "mail" }}Subscribe</a>
       </div>
     </div>
   </header>
@@ -34,7 +34,7 @@
       <p class="muted small">Summaries are drafted with an LLM and reviewed by hand. Always read the linked release notes before you upgrade.</p>
       <nav class="Footer-links small">
         {{ range site.Menus.main }}<a href="{{ .URL }}">{{ .Name }}</a>{{ end }}
-        <a href="{{ "/posts/index.xml" | relURL }}">RSS</a>
+        <a href="{{ "posts/index.xml" | relURL }}">RSS</a>
       </nav>
     </div>
   </footer>
