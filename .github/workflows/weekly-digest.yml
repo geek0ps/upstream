@@ -55,9 +55,11 @@ jobs:
         with:
           branch: digest/${{ github.run_id }}
           delete-branch: true
+          # data/ rather than data/state.json: a run with "days" set doesn't
+          # write the state file, and a missing path fails the commit.
           add-paths: |
             content/
-            data/state.json
+            data/
           commit-message: "Draft weekly digest"
           title: "Weekly digest draft"
           body: |
