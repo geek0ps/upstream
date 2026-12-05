@@ -281,24 +281,27 @@ def main() -> int:
         print("BUTTONDOWN_API_KEY is not set; skipping the email draft.")
         return 0
 
+    payload = {
+        "subject": subject,
+        # Fancy mode: Buttondown keeps the HTML as written.
+        "body": "<!-- buttondown-editor-mode: fancy -->\n" + email_html,
+        "status": "draft",  # the API default sends immediately; never leave this out
+        "description": meta.get("summary", ""),
+        "canonical_url": web_url,
+    }
     existing = api("GET", "/emails?" + urllib.parse.urlencode({"subject": subject}), key)
-    if any(e.get("subject") == subject for e in existing.get("results", [])):
-        print(f"An email called {subject!r} already exists in Buttondown; not creating another.")
+    match = [e for e in existing.get("results", []) if e.get("subject") == subject]
+    if match:
+        email = match[0]
+        if email.get("status") != "draft":
+            print(f"{subject!r} is already {email.get('status')} in Buttondown; leaving it alone.")
+            return 0
+        api("PATCH", f"/emails/{email['id']}", key, payload)
+        print(f"Updated the existing Buttondown draft {email['id']}: {subject}")
+        print("Open https://buttondown.com/emails to review it and press Send.")
         return 0
 
-    created = api(
-        "POST",
-        "/emails",
-        key,
-        {
-            "subject": subject,
-            # Fancy mode: Buttondown keeps the HTML as written.
-            "body": "<!-- buttondown-editor-mode: fancy -->\n" + email_html,
-            "status": "draft",  # the API default sends immediately; never leave this out
-            "description": meta.get("summary", ""),
-            "canonical_url": web_url,
-        },
-    )
+    created = api("POST", "/emails", key, payload)
     print(f"Created Buttondown draft {created.get('id')}: {subject}")
     print("Open https://buttondown.com/emails to review it and press Send.")
     return 0
