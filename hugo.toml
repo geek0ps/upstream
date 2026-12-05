@@ -7,7 +7,7 @@ title = "Upstream"
   description = "A weekly, plain-English digest of releases for Terraform, Kubernetes, Helm, Argo CD, Prometheus, Vault and more."
   author = "Julius Omoleye"
   # Your Buttondown username (buttondown.com/<username>). Leave empty to hide the form.
-  buttondown = ""
+  buttondown = "geek0ps"
 
 [taxonomies]
   tool = "tools"
