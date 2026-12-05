@@ -1,0 +1,14 @@
+<div class="Box">
+  {{ range . }}
+  <a class="Box-row issue-row" href="{{ .RelPermalink }}">
+    <span class="issue-icon">{{ partial "icon.html" "calendar" }}</span>
+    <span class="issue-main">
+      <span class="issue-title">{{ .Title }}</span>
+      <span class="muted small">{{ .Params.summary }}</span>
+    </span>
+    {{ partial "counters.html" . }}
+  </a>
+  {{ else }}
+  <div class="Box-row blankslate"><p class="muted">No issues yet. The first one goes out on Monday.</p></div>
+  {{ end }}
+</div>

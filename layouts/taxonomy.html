@@ -1,0 +1,18 @@
+{{ define "main" }}
+<div class="page-head">
+  <h1>Tools</h1>
+  <p class="muted">The {{ len hugo.Data.tools.tools }} projects whose GitHub releases are read each week. Want one added? Reply to any email.</p>
+</div>
+{{ range $key := slice "iac" "kubernetes" "delivery" "ci" "containers" "observability" "security" }}
+  {{ $label := index site.Params.categories $key }}
+  {{ $group := where hugo.Data.tools.tools "category" $key }}
+  {{ with $group }}
+  <section class="section">
+    <h2 class="group-title"><span class="cat-dot cat-{{ $key }}"></span>{{ $label }}</h2>
+    <div class="repo-grid">
+      {{ range . }}{{ partial "tool-card.html" (dict "tool" . "page" (site.GetPage (printf "/tools/%s" .id))) }}{{ end }}
+    </div>
+  </section>
+  {{ end }}
+{{ end }}
+{{ end }}

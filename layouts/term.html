@@ -1,0 +1,25 @@
+{{ define "main" }}
+{{ $id := .Data.Term }}
+{{ $tool := dict }}{{ range hugo.Data.tools.tools }}{{ if eq .id $id }}{{ $tool = . }}{{ end }}{{ end }}
+<div class="page-head repo-head">
+  <h1>{{ partial "icon.html" "repo" }}{{ .Title }}</h1>
+  {{ with $tool.repo }}<p><a class="mono" href="https://github.com/{{ . }}/releases" rel="noopener">github.com/{{ . }}/releases {{ partial "icon.html" "external" }}</a></p>{{ end }}
+</div>
+<section class="section">
+  <h2 class="group-title">Release history</h2>
+  <div class="Box">
+    {{ range .Pages }}
+      {{ $post := . }}
+      {{ range where (.Params.updates | default slice) "tool" $id }}
+      <a class="Box-row rel-row" href="{{ $post.RelPermalink }}">
+        <span class="rel-versions">{{ range .versions }}<code class="release-tag">{{ . }}</code>{{ end }}</span>
+        {{ partial "severity-label.html" .severity }}
+        <span class="muted small rel-when">{{ $post.Title }}</span>
+      </a>
+      {{ end }}
+    {{ else }}
+    <div class="Box-row blankslate"><p class="muted">No releases covered yet.</p></div>
+    {{ end }}
+  </div>
+</section>
+{{ end }}

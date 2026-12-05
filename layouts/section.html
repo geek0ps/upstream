@@ -1,0 +1,7 @@
+{{ define "main" }}
+<div class="page-head">
+  <h1>{{ .Title }}</h1>
+  <p class="muted">Every issue so far, newest first. {{ len .Pages }} in total.</p>
+</div>
+{{ partial "post-list.html" .Pages }}
+{{ end }}

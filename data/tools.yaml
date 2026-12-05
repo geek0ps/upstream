@@ -1,0 +1,188 @@
+# Tools covered by the weekly digest.
+# id:    short slug, used for tag pages on the site (/tools/<id>/)
+# name:  display name
+# repo:  GitHub owner/name whose Releases are read
+# category: iac | kubernetes | delivery | ci | containers | observability | security
+# prereleases: include alpha/beta/rc releases (default false)
+# tags:  regex the tag must match, for repos that also release charts or sub-modules
+
+tools:
+  - id: terraform
+    name: Terraform
+    repo: hashicorp/terraform
+    category: iac
+  - id: opentofu
+    name: OpenTofu
+    repo: opentofu/opentofu
+    category: iac
+  - id: terragrunt
+    name: Terragrunt
+    repo: gruntwork-io/terragrunt
+    category: iac
+  - id: aws-provider
+    name: AWS provider
+    repo: hashicorp/terraform-provider-aws
+    category: iac
+  - id: kubernetes
+    name: Kubernetes
+    repo: kubernetes/kubernetes
+    category: kubernetes
+  - id: helm
+    name: Helm
+    repo: helm/helm
+    category: delivery
+  - id: argo-cd
+    name: Argo CD
+    repo: argoproj/argo-cd
+    category: delivery
+  - id: kargo
+    name: Kargo
+    repo: akuity/kargo
+    category: delivery
+  - id: cert-manager
+    name: cert-manager
+    repo: cert-manager/cert-manager
+    category: kubernetes
+  - id: karpenter
+    name: Karpenter
+    repo: kubernetes-sigs/karpenter
+    category: kubernetes
+  - id: actions-runner
+    name: GitHub Actions runner
+    repo: actions/runner
+    category: ci
+  - id: docker
+    name: Docker Engine
+    repo: moby/moby
+    category: containers
+
+  # Infrastructure as code
+  - id: pulumi
+    name: Pulumi
+    repo: pulumi/pulumi
+    category: iac
+  - id: google-provider
+    name: Google Cloud provider
+    repo: hashicorp/terraform-provider-google
+    category: iac
+  - id: azurerm-provider
+    name: AzureRM provider
+    repo: hashicorp/terraform-provider-azurerm
+    category: iac
+  - id: crossplane
+    name: Crossplane
+    repo: crossplane/crossplane
+    category: iac
+  - id: packer
+    name: Packer
+    repo: hashicorp/packer
+    category: iac
+
+  # Kubernetes
+  - id: cilium
+    name: Cilium
+    repo: cilium/cilium
+    category: kubernetes
+  - id: istio
+    name: Istio
+    repo: istio/istio
+    category: kubernetes
+  - id: kyverno
+    name: Kyverno
+    repo: kyverno/kyverno
+    category: kubernetes
+  - id: external-secrets
+    name: External Secrets
+    repo: external-secrets/external-secrets
+    category: kubernetes
+    tags: '^v\d'
+  - id: keda
+    name: KEDA
+    repo: kedacore/keda
+    category: kubernetes
+  - id: traefik
+    name: Traefik
+    repo: traefik/traefik
+    category: kubernetes
+  - id: external-dns
+    name: ExternalDNS
+    repo: kubernetes-sigs/external-dns
+    category: kubernetes
+    tags: '^v\d'
+  - id: cluster-autoscaler
+    name: Cluster Autoscaler
+    repo: kubernetes/autoscaler
+    category: kubernetes
+    tags: '^cluster-autoscaler-\d'
+
+  # GitOps & delivery
+  - id: flux
+    name: Flux
+    repo: fluxcd/flux2
+    category: delivery
+  - id: argo-rollouts
+    name: Argo Rollouts
+    repo: argoproj/argo-rollouts
+    category: delivery
+  - id: kustomize
+    name: Kustomize
+    repo: kubernetes-sigs/kustomize
+    category: delivery
+    tags: '^kustomize/'
+  - id: helmfile
+    name: Helmfile
+    repo: helmfile/helmfile
+    category: delivery
+
+  # CI
+  - id: tekton
+    name: Tekton Pipelines
+    repo: tektoncd/pipeline
+    category: ci
+
+  # Containers
+  - id: containerd
+    name: containerd
+    repo: containerd/containerd
+    category: containers
+  - id: docker-compose
+    name: Docker Compose
+    repo: docker/compose
+    category: containers
+  - id: buildx
+    name: Docker Buildx
+    repo: docker/buildx
+    category: containers
+
+  # Observability
+  - id: prometheus
+    name: Prometheus
+    repo: prometheus/prometheus
+    category: observability
+  - id: grafana
+    name: Grafana
+    repo: grafana/grafana
+    category: observability
+  - id: loki
+    name: Loki
+    repo: grafana/loki
+    category: observability
+  - id: otel-collector
+    name: OpenTelemetry Collector
+    repo: open-telemetry/opentelemetry-collector-releases
+    category: observability
+    tags: '^v\d'
+
+  # Security & secrets
+  - id: vault
+    name: Vault
+    repo: hashicorp/vault
+    category: security
+  - id: trivy
+    name: Trivy
+    repo: aquasecurity/trivy
+    category: security
+  - id: cosign
+    name: Cosign
+    repo: sigstore/cosign
+    category: security

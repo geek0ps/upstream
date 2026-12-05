@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="{{ site.Language.Locale }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if .IsHome }}{{ site.Title }} · {{ site.Params.tagline }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+  <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ with .Params.summary }}{{ . }}{{ else }}{{ site.Params.description }}{{ end }}{{ end }}">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="{{ "favicon.svg" | relURL }}" type="image/svg+xml">
+  {{ $css := resources.Get "style.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+  {{ with .OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" href="{{ .RelPermalink }}" title="{{ site.Title }}">{{ end }}
+</head>
+<body>
+  <header class="Header">
+    <div class="container Header-inner">
+      <a class="Header-brand" href="{{ "/" | relURL }}">{{ partial "logo.html" . }}<span>{{ site.Title }}</span></a>
+      <nav class="Header-nav" aria-label="Main">
+        {{ $cur := . }}
+        {{ range site.Menus.main }}<a href="{{ .URL }}"{{ if or ($cur.IsMenuCurrent "main" .) ($cur.HasMenuCurrent "main" .) }} aria-current="page"{{ end }}>{{ .Name }}</a>{{ end }}
+      </nav>
+      <div class="Header-actions">
+        <a class="btn btn-sm btn-invisible" href="{{ "/posts/index.xml" | relURL }}" title="RSS feed">{{ partial "icon.html" "rss" }}<span class="hide-sm">RSS</span></a>
+        <a class="btn btn-sm btn-primary" href="{{ "/#subscribe" | relURL }}">{{ partial "icon.html" "mail" }}Subscribe</a>
+      </div>
+    </div>
+  </header>
+  <main class="container main">
+    {{ block "main" . }}{{ end }}
+  </main>
+  <footer class="Footer">
+    <div class="container Footer-inner">
+      <span class="Footer-brand">{{ partial "logo.html" . }} © {{ now.Year }} {{ site.Params.author }}</span>
+      <p class="muted small">Summaries are drafted with an LLM and reviewed by hand. Always read the linked release notes before you upgrade.</p>
+      <nav class="Footer-links small">
+        {{ range site.Menus.main }}<a href="{{ .URL }}">{{ .Name }}</a>{{ end }}
+        <a href="{{ "/posts/index.xml" | relURL }}">RSS</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

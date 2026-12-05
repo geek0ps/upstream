@@ -1,0 +1,26 @@
+{{- /* One card per tool per week. versions: space-separated tags, newest first. */ -}}
+{{- $sev := .Get "severity" | default "unclear" -}}
+{{- $tool := .Get "tool" -}}
+{{- $versions := split (.Get "versions") " " -}}
+{{- $repo := "" -}}{{- range hugo.Data.tools.tools }}{{ if eq .id $tool }}{{ $repo = .repo }}{{ end }}{{ end -}}
+<article class="release release--{{ $sev }}">
+  <header class="release-head">
+    <h3 class="release-title">
+      <a href="{{ printf "/tools/%s/" $tool | relURL }}">{{ .Get "name" }}</a>
+      {{ range $versions }}<a class="release-tag" href="https://github.com/{{ $repo }}/releases/tag/{{ . }}" rel="noopener" title="Release notes for {{ . }}">{{ . }}</a>{{ end }}
+    </h3>
+    <div class="release-meta">
+      {{ partial "severity-label.html" $sev }}
+      {{ with $repo }}<span class="muted mono small">{{ . }}</span>{{ end }}
+      {{ if gt (len $versions) 1 }}<span class="muted small">{{ len $versions }} releases</span>{{ end }}
+      {{ with .Get "date" }}<span class="muted small">{{ (time .).Format "2 Jan" }}</span>{{ end }}
+    </div>
+  </header>
+  <div class="release-body">
+    {{ .Inner | .Page.RenderString (dict "display" "block") }}
+  </div>
+  <footer class="release-foot">
+    <span class="muted">Release notes:</span>
+    {{ range $i, $v := $versions }}{{ if $i }}<span class="muted">·</span>{{ end }}<a href="https://github.com/{{ $repo }}/releases/tag/{{ $v }}" rel="noopener">{{ $v }} {{ partial "icon.html" "external" }}</a>{{ end }}
+  </footer>
+</article>

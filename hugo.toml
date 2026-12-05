@@ -1,0 +1,48 @@
+baseURL = "https://example.com/"
+locale = "en-gb"
+title = "Upstream"
+
+[params]
+  tagline = "What changed in your DevOps tools this week, in plain English."
+  description = "A weekly, plain-English digest of releases for Terraform, Kubernetes, Helm, Argo CD, Prometheus, Vault and more."
+  author = "Julius Omoleye"
+  # Your Buttondown username (buttondown.com/<username>). Leave empty to hide the form.
+  buttondown = ""
+
+[taxonomies]
+  tool = "tools"
+
+[outputs]
+  home = ["html", "rss"]
+  section = ["html", "rss"]
+  term = ["html", "rss"]
+
+[services.rss]
+  limit = 20
+
+[markup.goldmark.renderer]
+  unsafe = false
+
+[menus]
+  [[menus.main]]
+    name = "Archive"
+    pageRef = "/posts"
+    weight = 10
+  [[menus.main]]
+    name = "Tools"
+    pageRef = "/tools"
+    weight = 20
+  [[menus.main]]
+    name = "About"
+    pageRef = "/about"
+    weight = 30
+
+# Display names and colours for tools.yaml categories.
+[params.categories]
+  iac = "Infrastructure as code"
+  kubernetes = "Kubernetes"
+  delivery = "GitOps & delivery"
+  ci = "CI"
+  containers = "Containers"
+  observability = "Observability"
+  security = "Security & secrets"
