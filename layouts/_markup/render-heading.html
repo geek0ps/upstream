@@ -1,3 +1,8 @@
 {{- $map := dict "Breaking changes" "breaking" "Worth knowing" "notable" "Safe to bump" "fixes" "Check the release notes" "unclear" -}}
 {{- $sev := index $map .PlainText -}}
-<h{{ .Level }} id="{{ .Anchor }}"{{ with $sev }} class="sev-heading sev-heading--{{ . }}"{{ end }}>{{ with $sev }}{{ partial "icon.html" . }}{{ end }}{{ .Text }}</h{{ .Level }}>
+{{- if $sev -}}
+{{- $n := len (where (.Page.Params.updates | default slice) "severity" $sev) -}}
+<h{{ .Level }} id="{{ .Anchor }}" class="sev-h sev-h--{{ $sev }}"><span class="dim">##</span> {{ upper .Text }} <span class="dim">({{ $n }})</span></h{{ .Level }}>
+{{- else -}}
+<h{{ .Level }} id="{{ .Anchor }}"><span class="dim">{{ strings.Repeat .Level "#" }}</span> {{ .Text }}</h{{ .Level }}>
+{{- end -}}

@@ -1,7 +1,6 @@
 {{ define "main" }}
-<div class="page-head">
-  <h1>{{ .Title }}</h1>
-  <p class="muted">Every issue so far, newest first. {{ len .Pages }} in total.</p>
-</div>
+{{ partial "prompt.html" "upstream --history" }}
+<h1>All issues</h1>
+<p class="meta dim"># {{ len .Pages }} issue{{ if ne (len .Pages) 1 }}s{{ end }}, newest first</p>
 {{ partial "post-list.html" .Pages }}
 {{ end }}

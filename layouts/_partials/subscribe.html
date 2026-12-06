@@ -1,17 +1,12 @@
-<div class="subscribe" id="subscribe">
+<div class="sub" id="subscribe">
   {{ with site.Params.buttondown }}
-  <form action="https://buttondown.com/api/emails/embed-subscribe/{{ . }}" method="post" target="popupwindow" class="subscribe-form">
-    <label for="bd-email" class="sr-only">Email address</label>
-    <input class="form-control" type="email" name="email" id="bd-email" placeholder="you@company.com" required>
-    <button class="btn btn-primary" type="submit">Subscribe</button>
+  <form action="https://buttondown.com/api/emails/embed-subscribe/{{ . }}" method="post" target="popupwindow" class="sub-form">
+    <label for="bd-email" class="ps1">$ subscribe --email</label>
+    <input type="email" name="email" id="bd-email" placeholder="you@company.com" required autocomplete="email">
+    <button class="btn" type="submit">⏎ subscribe</button>
   </form>
   {{ else }}
-  <form class="subscribe-form" onsubmit="return false">
-    <label for="bd-email" class="sr-only">Email address</label>
-    <input class="form-control" type="email" id="bd-email" placeholder="you@company.com" disabled>
-    <button class="btn btn-primary" type="button" disabled>Subscribe</button>
-  </form>
-  <p class="note">Signup isn't live yet: set <code>params.buttondown</code> in <code>hugo.toml</code>.</p>
+  <p class="warn"># signup isn't live yet: set params.buttondown in hugo.toml</p>
   {{ end }}
-  <p class="muted small">One email every Monday. Breaking changes first. Unsubscribe any time. Or use <a href="{{ "posts/index.xml" | relURL }}">RSS</a>.</p>
+  <p class="dim small"># one email every monday. breaking changes first. unsubscribe any time. or use <a href="{{ "posts/index.xml" | relURL }}">rss</a>.</p>
 </div>

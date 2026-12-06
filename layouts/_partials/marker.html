@@ -1,0 +1,3 @@
+{{- $m := dict "breaking" "[!]" "notable" "[~]" "fixes" "[✓]" "unclear" "[?]" -}}
+<span class="mk mk--{{ . }}" title="{{ index (dict "breaking" "Breaking" "notable" "Worth knowing" "fixes" "Safe to bump" "unclear" "Check the notes") . }}">{{ index $m . }}</span>
+{{- /**/ -}}

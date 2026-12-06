@@ -4,24 +4,19 @@
 {{- $versions := split (.Get "versions") " " -}}
 {{- $repo := "" -}}{{- range hugo.Data.tools.tools }}{{ if eq .id $tool }}{{ $repo = .repo }}{{ end }}{{ end -}}
 {{- $notes := printf "https://github.com/%s/releases/tag/" $repo -}}
-<article class="release release--{{ $sev }}" id="{{ $tool }}">
-  <header class="release-head">
-    <div class="release-title-row">
-      <h3 class="release-title"><a href="{{ printf "tools/%s/" $tool | relURL }}">{{ .Get "name" }}</a></h3>
-      <a class="release-tag release-tag--lg" href="{{ $notes }}{{ index $versions 0 }}" rel="noopener">{{ index $versions 0 }}</a>
-      {{ partial "severity-label.html" $sev }}
-    </div>
-    <div class="release-meta">
-      {{ with $repo }}<span class="mono">{{ . }}</span>{{ end }}
-      {{ with .Get "date" }}<span>{{ (time .).Format "2 Jan" }}</span>{{ end }}
-      {{ with after 1 $versions }}<span>also {{ range $i, $v := . }}{{ if $i }}, {{ end }}<a class="mono" href="{{ $notes }}{{ $v }}" rel="noopener">{{ $v }}</a>{{ end }}</span>{{ end }}
-    </div>
+<article class="rel rel--{{ $sev }}" id="{{ $tool }}">
+  <header class="rel-head">
+    {{ partial "marker.html" $sev }}
+    <a class="rel-tool" href="{{ printf "tools/%s/" $tool | relURL }}">{{ .Get "name" }}</a>
+    <a class="rel-ver" href="{{ $notes }}{{ index $versions 0 }}" rel="noopener">{{ index $versions 0 }}</a>
+    {{ with after 1 $versions }}<span class="dim">+{{ len . }} older line{{ if gt (len .) 1 }}s{{ end }}</span>{{ end }}
+    <span class="rel-meta dim">{{ $repo }}{{ with $.Get "date" }} · {{ (time .).Format "2 Jan" }}{{ end }}</span>
   </header>
-  <div class="release-body">
+  <div class="rel-body">
     {{ .Inner | .Page.RenderString (dict "display" "block") }}
   </div>
-  <footer class="release-foot">
-    <a href="{{ $notes }}{{ index $versions 0 }}" rel="noopener">Release notes {{ partial "icon.html" "external" }}</a>
-    <a class="muted" href="#top">Back to top</a>
+  <footer class="rel-foot">
+    <a href="{{ $notes }}{{ index $versions 0 }}" rel="noopener">[release notes ↗]</a>
+    {{ range after 1 $versions }}<a class="dim" href="{{ $notes }}{{ . }}" rel="noopener">{{ . }}</a>{{ end }}
   </footer>
 </article>

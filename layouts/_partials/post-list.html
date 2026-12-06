@@ -1,14 +1,12 @@
-<div class="Box">
+<div class="list">
   {{ range . }}
-  <a class="Box-row issue-row" href="{{ .RelPermalink }}">
-    <span class="issue-icon">{{ partial "icon.html" "calendar" }}</span>
-    <span class="issue-main">
-      <span class="issue-title">{{ .Title }}</span>
-      <span class="muted small">{{ .Params.summary }}</span>
-    </span>
+  <a class="row issue" href="{{ .RelPermalink }}">
+    <span class="dim">{{ .Date.Format "2006-01-02" }}</span>
+    <span class="issue-title">{{ .Title }}</span>
+    <span class="dim issue-sum">{{ .Params.summary }}</span>
     {{ partial "counters.html" . }}
   </a>
   {{ else }}
-  <div class="Box-row blankslate"><p class="muted">No issues yet. The first one goes out on Monday.</p></div>
+  <p class="dim"># no issues yet. the first one goes out on monday.</p>
   {{ end }}
 </div>

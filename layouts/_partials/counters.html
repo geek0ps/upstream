@@ -1,9 +1,8 @@
-{{- /* Severity counters for a post, from its front-matter updates list. */ -}}
 {{- $upd := .Params.updates | default slice -}}
 <span class="counters">
 {{- range $s := slice "breaking" "notable" "fixes" "unclear" -}}
   {{- $n := len (where $upd "severity" $s) -}}
-  {{- if $n }}<span class="Counter Counter--{{ $s }}" title="{{ $n }} {{ $s }}">{{ partial "icon.html" $s }}{{ $n }}</span>{{ end -}}
+  {{- if $n }}<span class="cnt mk--{{ $s }}">{{ index (dict "breaking" "!" "notable" "~" "fixes" "✓" "unclear" "?") $s }}{{ $n }}</span>{{ end -}}
 {{- end -}}
 </span>
 {{- /**/ -}}

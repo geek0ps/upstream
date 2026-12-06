@@ -2,68 +2,53 @@
 {{ $posts := where site.RegularPages "Section" "posts" }}
 {{ $tools := hugo.Data.tools.tools }}
 <section class="hero">
-  <div class="hero-copy">
-    <span class="pill">{{ partial "icon.html" "pulse" }}New issue every Monday</span>
-    <h1>What changed in your DevOps tools this week, <span class="accent">in plain English.</span></h1>
-    <p class="lead">I read the release notes for the {{ len $tools }} tools platform teams depend on, so you don't have to. One short email: what broke, what's new, and what you can safely ignore.</p>
-    {{ partial "subscribe.html" . }}
-  </div>
+  {{ partial "prompt.html" "upstream --about" }}
+  <h1>What changed in your DevOps tools this week, <span class="hl">in plain English.</span></h1>
+  <p class="lead"><span class="dim">//</span> I read the release notes for {{ len $tools }} tools platform teams depend on, so you don't have to. One short email every Monday: what broke, what's new, and what you can safely ignore.</p>
+  {{ partial "subscribe.html" . }}
+</section>
 
-  <div class="hero-panel">
-    {{ with index $posts 0 }}
-    <div class="Box Box--elevated">
-      <div class="Box-header">
-        <span class="Box-title">{{ partial "icon.html" "calendar" }}<a href="{{ .RelPermalink }}">{{ .Title }}</a></span>
-        <span class="Label Label--accent">Latest</span>
-      </div>
-      {{ $upd := .Params.updates | default slice }}
-      {{ range first 6 $upd }}
-      <a class="Box-row rel-row" href="{{ printf "tools/%s/" .tool | relURL }}">
-        <span class="rel-name">{{ .name }}</span>
-        <code class="release-tag">{{ index .versions 0 }}</code>
-        {{ with after 1 .versions }}<span class="muted small">+{{ len . }}</span>{{ end }}
-        {{ partial "severity-label.html" .severity }}
-      </a>
-      {{ end }}
-      <a class="Box-footer" href="{{ .RelPermalink }}">{{ with after 6 $upd }}See all {{ len $upd }} tools{{ else }}Read the full issue{{ end }} {{ partial "icon.html" "arrow" }}</a>
-    </div>
-    {{ else }}
-    <div class="Box Box--elevated">
-      <div class="Box-header"><span class="Box-title">{{ partial "icon.html" "calendar" }}First issue</span><span class="Label Label--accent">Soon</span></div>
-      <div class="Box-row blankslate"><p class="muted">The first issue goes out on Monday.</p></div>
-    </div>
+{{ with index $posts 0 }}
+<section class="block">
+  {{ partial "prompt.html" "upstream --latest" }}
+  <div class="term">
+    <div class="term-bar"><span class="dots"><i></i><i></i><i></i></span><span class="term-title">{{ .Title }}</span><span class="dim">{{ partial "counters.html" . }}</span></div>
+    {{ $upd := .Params.updates | default slice }}
+    {{ range first 8 $upd }}
+    <a class="row glance" href="{{ $.RelPermalink }}#{{ .tool }}">
+      {{ partial "marker.html" .severity }}
+      <span class="g-tool">{{ .name }}</span>
+      <span class="g-ver">{{ index .versions 0 }}{{ with after 1 .versions }} <span class="dim">+{{ len . }}</span>{{ end }}</span>
+      <span class="g-head">{{ .headline | markdownify }}</span>
+    </a>
     {{ end }}
+    <a class="term-more" href="{{ .RelPermalink }}">→ read the full issue{{ with after 8 $upd }} ({{ len . }} more){{ end }}</a>
+  </div>
+</section>
+{{ end }}
+
+<section class="block">
+  {{ partial "prompt.html" "upstream --legend" }}
+  <div class="legend">
+    <p>{{ partial "marker.html" "breaking" }} <b>breaking</b> <span class="dim">something you rely on was removed or changed. read before you upgrade.</span></p>
+    <p>{{ partial "marker.html" "notable" }} <b>worth knowing</b> <span class="dim">new features, deprecations or changed defaults.</span></p>
+    <p>{{ partial "marker.html" "fixes" }} <b>safe to bump</b> <span class="dim">bug and security fixes only. upgrade when it suits you.</span></p>
   </div>
 </section>
 
-<section class="section">
-  <div class="section-head">
-    <h2>How each release is graded</h2>
+<section class="block">
+  {{ partial "prompt.html" (printf "ls tools/ | head -8   # %d in total" (len $tools)) }}
+  <div class="list">
+    {{ range first 8 $tools }}{{ partial "tool-card.html" (dict "tool" . "page" (site.GetPage (printf "/tools/%s" .id))) }}{{ end }}
   </div>
-  <div class="grade-grid">
-    <div class="grade grade--breaking">{{ partial "severity-label.html" "breaking" }}<p>Something you rely on was removed or changed. Read before you upgrade.</p></div>
-    <div class="grade grade--notable">{{ partial "severity-label.html" "notable" }}<p>New features, deprecations or defaults worth knowing about.</p></div>
-    <div class="grade grade--fixes">{{ partial "severity-label.html" "fixes" }}<p>Bug and security fixes only. Bump when it suits you.</p></div>
-  </div>
-</section>
-
-<section class="section">
-  <div class="section-head">
-    <h2>Tools we follow</h2>
-    <a class="small" href="{{ "tools/" | relURL }}">See all tools {{ partial "icon.html" "arrow" }}</a>
-  </div>
-  <div class="repo-grid">
-    {{ range first 6 $tools }}{{ partial "tool-card.html" (dict "tool" . "page" (site.GetPage (printf "/tools/%s" .id))) }}{{ end }}
-  </div>
+  <a class="more" href="{{ "tools/" | relURL }}">→ all tools</a>
 </section>
 
 {{ with $posts }}
-<section class="section">
-  <div class="section-head">
-    <h2>Recent issues</h2>
-    <a class="small" href="{{ "posts/" | relURL }}">Archive {{ partial "icon.html" "arrow" }}</a>
-  </div>
+<section class="block">
+  {{ partial "prompt.html" "upstream --history" }}
   {{ partial "post-list.html" (first 5 .) }}
+  <a class="more" href="{{ "posts/" | relURL }}">→ archive</a>
 </section>
 {{ end }}
 {{ end }}

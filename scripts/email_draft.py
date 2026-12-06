@@ -28,15 +28,15 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 API = "https://api.buttondown.com/v1"
 
-FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
-MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"
-FG, MUTED, BORDER, SUBTLE, ACCENT = "#1f2328", "#59636e", "#d1d9e0", "#f6f8fa", "#0969da"
+MONO = "'SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace"
+BG, PANEL, LINE = "#0a0d12", "#0f141b", "#1f2733"
+FG, BRIGHT, DIM, CYAN, GREEN, PURPLE = "#c9d1d9", "#f0f6fc", "#6e7a8a", "#79c0ff", "#3fb950", "#d2a8ff"
 SEV = {
-    # key: (section heading, label, colour, background)
-    "breaking": ("Breaking changes", "Breaking", "#d1242f", "#ffebe9"),
-    "notable": ("Worth knowing", "Worth knowing", "#9a6700", "#fff8c5"),
-    "fixes": ("Safe to bump", "Safe to bump", "#1a7f37", "#dafbe1"),
-    "unclear": ("Check the release notes", "Check notes", "#59636e", "#f6f8fa"),
+    # key: (section heading, marker, bullet, colour)
+    "breaking": ("Breaking changes", "[!]", "-", "#ff7b72"),
+    "notable": ("Worth knowing", "[~]", "~", "#e3b341"),
+    "fixes": ("Safe to bump", "[✓]", "+", "#3fb950"),
+    "unclear": ("Check the release notes", "[?]", "-", "#6e7a8a"),
 }
 SHORTCODE = re.compile(r"\{\{<\s*release\s+(.*?)\s*>\}\}(.*?)\{\{<\s*/release\s*>\}\}", re.S)
 ATTR = re.compile(r'(\w+)="([^"]*)"')
@@ -75,158 +75,131 @@ def parse_cards(body: str) -> list[dict]:
 
 
 # ---------------------------------------------------------------- HTML
+# Email clients ignore stylesheets, so everything is inline and table-based.
+# bgcolor attributes are set as well as CSS so Outlook keeps the dark panel.
 
 
 def inline(md: str) -> str:
     """Markdown to inline HTML with email-safe styles."""
     out = markdown.markdown(md.strip())
     out = re.sub(r"^<p>(.*)</p>$", r"\1", out, flags=re.S)
-    out = out.replace(
-        "<code>",
-        f'<code style="font-family:{MONO};font-size:13px;background:{SUBTLE};'
-        f'border-radius:4px;padding:1px 5px;">',
-    )
-    return out.replace("<a ", f'<a style="color:{ACCENT};text-decoration:none;" ')
+    out = out.replace("<code>", f'<code style="font-family:{MONO};color:{PURPLE};font-size:13px;">')
+    out = out.replace("<strong>", f'<strong style="color:{BRIGHT};">')
+    return out.replace("<a ", f'<a style="color:{CYAN};text-decoration:none;" ')
 
 
-def pill(text: str, colour: str, bg: str) -> str:
-    return (
-        f'<span style="display:inline-block;font-size:12px;font-weight:600;line-height:20px;'
-        f'padding:0 9px;border-radius:999px;color:{colour};background:{bg};'
-        f'border:1px solid {colour}33;white-space:nowrap;">{html.escape(text)}</span>'
-    )
+def esc(t: str) -> str:
+    return html.escape(t or "")
 
 
-def tag(version: str, url: str) -> str:
-    return (
-        f'<a href="{html.escape(url)}" style="display:inline-block;font-family:{MONO};font-size:13px;'
-        f'font-weight:600;color:{ACCENT};background:#ddf4ff;border-radius:6px;padding:1px 7px;'
-        f'text-decoration:none;">{html.escape(version)}</a>'
-    )
+def marker(sev: str) -> str:
+    _, mk, _, colour = SEV.get(sev, SEV["unclear"])
+    return f'<span style="color:{colour};font-weight:700;">{mk}</span>'
 
 
 def render_card(c: dict, repos: dict[str, str], web_url: str) -> str:
     sev = c.get("severity", "unclear")
-    _, label, colour, bg = SEV.get(sev, SEV["unclear"])
+    _, _, bullet, colour = SEV.get(sev, SEV["unclear"])
     repo = repos.get(c.get("tool", ""), "")
     versions = c.get("versions", "").split()
     notes = f"https://github.com/{repo}/releases/tag/"
-    also = ""
-    if len(versions) > 1:
-        links = ", ".join(
-            f'<a href="{notes}{html.escape(v)}" style="color:{MUTED};font-family:{MONO};">{html.escape(v)}</a>'
-            for v in versions[1:]
-        )
-        also = f" &nbsp;·&nbsp; also {links}"
+    newest = versions[0] if versions else ""
+    older = f' <span style="color:{DIM};">+{len(versions) - 1} older</span>' if len(versions) > 1 else ""
 
-    parts = [
-        f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
-        f'style="border:1px solid {BORDER};border-top:3px solid {colour};border-radius:8px;'
-        f'border-collapse:separate;margin:0 0 16px;background:#ffffff;">',
-        '<tr><td style="padding:14px 18px 4px;">',
-        f'<span style="font-size:18px;font-weight:700;color:{FG};">{html.escape(c.get("name", ""))}</span>'
-        f"&nbsp; {tag(versions[0], notes + versions[0]) if versions else ''}&nbsp; {pill(label, colour, bg)}",
-        f'<div style="font-size:12px;color:{MUTED};margin-top:4px;font-family:{MONO};">'
-        f"{html.escape(repo)}{also}</div>",
-        "</td></tr>",
-        '<tr><td style="padding:8px 18px 4px;">',
+    rows = [
+        f'<div style="font-size:15px;line-height:1.5;">{marker(sev)} '
+        f'<strong style="color:{BRIGHT};">{esc(c.get("name"))}</strong> '
+        f'<a href="{notes}{esc(newest)}" style="color:{CYAN};font-weight:700;text-decoration:none;">{esc(newest)}</a>{older}</div>',
+        f'<div style="font-size:12px;color:{DIM};margin:2px 0 10px;">{esc(repo)}</div>',
     ]
     if c["headline"]:
-        parts.append(
-            f'<div style="font-size:16px;font-weight:700;color:{FG};line-height:1.4;margin:0 0 8px;">'
-            f'{inline(c["headline"])}</div>'
+        rows.append(f'<div style="font-size:14px;font-weight:700;color:{BRIGHT};margin:0 0 8px;line-height:1.5;">{inline(c["headline"])}</div>')
+    for b in c["bullets"]:
+        rows.append(
+            f'<table role="presentation" cellpadding="0" cellspacing="0" width="100%"><tr>'
+            f'<td width="18" valign="top" style="color:{colour};font-weight:700;font-size:14px;line-height:1.6;">{bullet}</td>'
+            f'<td style="color:{FG};font-size:14px;line-height:1.6;padding-bottom:4px;">{inline(b)}</td></tr></table>'
         )
-    if c["bullets"]:
-        parts.append(f'<ul style="margin:0 0 12px;padding-left:20px;color:{FG};">')
-        parts += [
-            f'<li style="margin:0 0 6px;font-size:15px;line-height:1.5;">{inline(b)}</li>' for b in c["bullets"]
-        ]
-        parts.append("</ul>")
     for e in c["extra"]:
-        parts.append(f'<p style="margin:0 0 12px;font-size:15px;line-height:1.5;color:{FG};">{inline(e)}</p>')
+        rows.append(f'<div style="color:{FG};font-size:14px;line-height:1.6;margin:0 0 6px;">{inline(e)}</div>')
     if c["action"]:
-        box_bg, box_border = (bg, colour + "55") if sev == "breaking" else ("#ddf4ff", ACCENT + "44")
-        parts.append(
-            f'<div style="margin:0 0 12px;padding:10px 14px;border-radius:6px;background:{box_bg};'
-            f'border:1px solid {box_border};font-size:14px;line-height:1.5;color:{FG};">'
-            f'<strong>What to do:</strong> {inline(c["action"])}</div>'
+        rows.append(
+            f'<div style="margin:10px 0 4px;padding:8px 12px;border:1px dashed {colour};border-radius:6px;'
+            f'font-size:13px;line-height:1.55;color:{FG};"><strong style="color:{colour};">What to do:</strong> '
+            f'{inline(c["action"])}</div>'
         )
-    parts.append("</td></tr>")
-    parts.append(
-        f'<tr><td style="padding:10px 18px;background:{SUBTLE};border-top:1px solid {BORDER};'
-        f'border-radius:0 0 8px 8px;font-size:13px;">'
-        f'<a href="{notes}{html.escape(versions[0] if versions else "")}" style="color:{ACCENT};'
-        f'text-decoration:none;font-weight:600;">Release notes →</a>'
-        + (f' &nbsp;<span style="color:{BORDER};">|</span>&nbsp; <a href="{web_url}#{c.get("tool", "")}" '
-           f'style="color:{MUTED};text-decoration:none;">View on the web</a>' if web_url else "")
-        + "</td></tr></table>"
+    links = [f'<a href="{notes}{esc(newest)}" style="color:{CYAN};text-decoration:none;">[release notes ↗]</a>']
+    links += [f'<a href="{notes}{esc(v)}" style="color:{DIM};text-decoration:none;">{esc(v)}</a>' for v in versions[1:]]
+    if web_url:
+        links.append(f'<a href="{web_url}#{esc(c.get("tool"))}" style="color:{DIM};text-decoration:none;">[web]</a>')
+    rows.append(f'<div style="font-size:12px;margin-top:8px;">{" &nbsp; ".join(links)}</div>')
+
+    return (
+        f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="{PANEL}" '
+        f'style="background:{PANEL};border:1px solid {LINE};border-left:3px solid {colour};border-radius:8px;'
+        f'border-collapse:separate;margin:0 0 12px;"><tr><td style="padding:14px 16px 12px;font-family:{MONO};">'
+        + "".join(rows) + "</td></tr></table>"
     )
-    return "".join(parts)
 
 
-def render_email(meta: dict, cards: list[dict], repos: dict[str, str], web_url: str) -> str:
+def render_email(meta: dict, cards: list[dict], repos: dict[str, str], web_url: str, date: str, site_url: str = "") -> str:
     updates = meta.get("updates") or []
     counts = {s: sum(u.get("severity") == s for u in updates) for s in SEV}
     n_rel = sum(len(u.get("versions", [])) for u in updates)
-
-    out = [f'<div style="font-family:{FONT};color:{FG};max-width:640px;margin:0 auto;">']
-
-    # Header
-    out.append(
-        f'<p style="margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:.08em;'
-        f'text-transform:uppercase;color:#1a7f37;">Upstream · weekly release digest</p>'
-        f'<h1 style="margin:0 0 6px;font-size:26px;line-height:1.25;color:{FG};">{html.escape(meta["title"])}</h1>'
-        f'<p style="margin:0 0 14px;font-size:15px;color:{MUTED};">{n_rel} releases across {len(updates)} tools.'
-        + (f' <a href="{web_url}" style="color:{ACCENT};text-decoration:none;">Read it on the web →</a>' if web_url else "")
-        + "</p>"
-    )
-    out.append(
-        '<p style="margin:0 0 20px;">'
-        + " ".join(pill(f"{counts[s]} {SEV[s][1].lower()}", SEV[s][2], SEV[s][3]) for s in SEV if counts[s])
-        + "</p>"
+    tally = " ".join(
+        f'<span style="color:{SEV[s][3]};font-weight:700;">{SEV[s][1][1]}{counts[s]}</span>' for s in SEV if counts[s]
     )
 
-    # At a glance
-    out.append(
-        f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" '
-        f'style="border:1px solid {BORDER};border-radius:8px;border-collapse:separate;margin:0 0 28px;">'
-        f'<tr><td colspan="3" style="padding:10px 14px;background:{SUBTLE};border-bottom:1px solid {BORDER};'
-        f'border-radius:8px 8px 0 0;font-size:14px;font-weight:700;">At a glance</td></tr>'
-    )
-    for i, u in enumerate(updates):
-        _, _, colour, _ = SEV.get(u.get("severity"), SEV["unclear"])
+    out = [
+        f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="{BG}" '
+        f'style="background:{BG};border-radius:10px;"><tr><td style="padding:24px 22px;font-family:{MONO};color:{FG};">',
+        # header
+        f'<div style="font-size:15px;font-weight:700;color:{BRIGHT};margin:0 0 18px;">'
+        + (f'<img src="{site_url}/logo-email.png" width="22" height="22" alt="" '
+           f'style="vertical-align:-5px;margin-right:8px;border:0;">' if site_url else "")
+        + f'upstream<span style="color:{GREEN};">_</span></div>',
+        f'<div style="font-size:13px;color:{FG};"><span style="color:{GREEN};font-weight:700;">~ $</span> upstream --week {esc(date)}</div>',
+        f'<div style="font-size:24px;line-height:1.25;font-weight:700;color:{BRIGHT};margin:8px 0 6px;">{esc(meta["title"])}</div>',
+        f'<div style="font-size:13px;color:{FG};margin:0 0 20px;"><span style="color:{DIM};">#</span> '
+        f"{n_rel} releases · {len(updates)} tools · {tally}"
+        + (f' · <a href="{web_url}" style="color:{CYAN};text-decoration:none;">read on the web ↗</a>' if web_url else "")
+        + "</div>",
+        # at a glance
+        f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="{PANEL}" '
+        f'style="background:{PANEL};border:1px solid {LINE};border-radius:8px;border-collapse:separate;margin:0 0 8px;">'
+        f'<tr><td colspan="3" style="padding:8px 14px;border-bottom:1px solid {LINE};font-size:12px;color:{DIM};">'
+        f'<span style="color:#ff5f57;">&#9679;</span> <span style="color:#febc2e;">&#9679;</span> '
+        f'<span style="color:#28c840;">&#9679;</span> &nbsp;at a glance</td></tr>',
+    ]
+    for u in updates:
         versions = u.get("versions", [])
-        more = f' <span style="color:{MUTED};font-size:12px;">+{len(versions) - 1}</span>' if len(versions) > 1 else ""
-        top = f"border-top:1px solid {BORDER};" if i else ""
+        more = f' <span style="color:{DIM};">+{len(versions) - 1}</span>' if len(versions) > 1 else ""
         out.append(
-            f'<tr><td width="10" style="padding:10px 0 10px 14px;{top}vertical-align:top;">'
-            f'<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:{colour};margin-top:5px;"></span></td>'
-            f'<td style="padding:10px 10px;{top}vertical-align:top;white-space:nowrap;font-size:14px;">'
-            f'<strong>{html.escape(u.get("name", ""))}</strong><br>'
-            f'<span style="font-family:{MONO};font-size:12px;color:{ACCENT};">{html.escape(versions[0] if versions else "")}</span>{more}</td>'
-            f'<td style="padding:10px 14px 10px 0;{top}vertical-align:top;font-size:14px;color:{MUTED};line-height:1.45;">'
-            f'{inline(u.get("headline", ""))}</td></tr>'
+            f'<tr><td width="34" valign="top" style="padding:6px 0 6px 14px;font-size:13px;">{marker(u.get("severity"))}</td>'
+            f'<td valign="top" style="padding:6px 10px;font-size:13px;white-space:nowrap;">'
+            f'<strong style="color:{BRIGHT};">{esc(u.get("name"))}</strong><br>'
+            f'<span style="color:{CYAN};">{esc(versions[0] if versions else "")}</span>{more}</td>'
+            f'<td valign="top" style="padding:6px 14px 6px 0;font-size:13px;color:{DIM};line-height:1.5;">{inline(u.get("headline", ""))}</td></tr>'
         )
     out.append("</table>")
 
-    # Sections
-    for sev, (heading, _, colour, _) in SEV.items():
+    for sev, (heading, _, _, colour) in SEV.items():
         group = [c for c in cards if c.get("severity") == sev]
         if not group:
             continue
         out.append(
-            f'<h2 style="margin:8px 0 12px;font-size:19px;color:{FG};">'
-            f'<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:{colour};'
-            f'margin-right:8px;vertical-align:middle;"></span>{heading}</h2>'
+            f'<div style="font-size:14px;font-weight:700;letter-spacing:.04em;color:{colour};margin:28px 0 12px;">'
+            f'<span style="color:{DIM};">##</span> {heading.upper()} <span style="color:{DIM};">({len(group)})</span></div>'
         )
         out += [render_card(c, repos, web_url) for c in group]
 
     out.append(
-        f'<p style="margin:24px 0 0;padding-top:16px;border-top:1px solid {BORDER};font-size:13px;'
-        f'color:{MUTED};line-height:1.5;">Summaries are drafted with an LLM and reviewed by hand. '
-        f"Always read the linked release notes before you upgrade. Want a tool added? Just reply.</p>"
+        f'<div style="margin-top:24px;padding-top:14px;border-top:1px dashed {LINE};font-size:12px;color:{DIM};line-height:1.6;">'
+        f"# summaries are drafted with an LLM and reviewed by hand.<br>"
+        f"# always read the linked release notes before you upgrade.<br>"
+        f"# want a tool added? just reply.</div>"
     )
-    out.append("</div>")
+    out.append("</td></tr></table>")
     return "\n".join(out)
 
 
@@ -265,13 +238,12 @@ def main() -> int:
     web_url = f"{site}/posts/{post.stem}/" if site else ""
 
     subject = f"Upstream: {meta['title']}"
-    email_html = render_email(meta, parse_cards(body), repos, web_url)
+    email_html = render_email(meta, parse_cards(body), repos, web_url, post.stem, site)
 
     if args.html:
         Path(args.html).write_text(
             f"<!doctype html><meta charset=utf-8><title>{html.escape(subject)}</title>"
-            f'<body style="background:#f6f8fa;padding:24px;"><div style="background:#fff;'
-            f'max-width:680px;margin:0 auto;padding:24px;border-radius:8px;">{email_html}</div>'
+            f'<body style="background:#e9ecef;padding:24px;margin:0;"><div style="max-width:680px;margin:0 auto;">{email_html}</div>'
         )
         print(f"Subject: {subject}\nWrote {args.html}")
         return 0

@@ -1,3 +1,3 @@
-{{- $names := dict "breaking" "Breaking" "notable" "Worth knowing" "fixes" "Safe to bump" "unclear" "Check notes" -}}
-<span class="Label Label--{{ . }}">{{ partial "icon.html" . }}{{ index $names . }}</span>
+{{- $names := dict "breaking" "breaking" "notable" "worth knowing" "fixes" "safe to bump" "unclear" "check notes" -}}
+<span class="sev-tag sev-tag--{{ . }}">{{ index $names . }}</span>
 {{- /**/ -}}

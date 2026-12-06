@@ -1,15 +1,13 @@
 {{ define "main" }}
-<div class="page-head">
-  <h1>Tools</h1>
-  <p class="muted">The {{ len hugo.Data.tools.tools }} projects whose GitHub releases are read each week. Want one added? Reply to any email.</p>
-</div>
+{{ partial "prompt.html" "ls -R tools/" }}
+<h1>Tools</h1>
+<p class="meta dim"># {{ len hugo.Data.tools.tools }} projects whose GitHub releases are read every week. want one added? reply to any email.</p>
 {{ range $key := slice "iac" "kubernetes" "delivery" "ci" "containers" "observability" "security" }}
-  {{ $label := index site.Params.categories $key }}
   {{ $group := where hugo.Data.tools.tools "category" $key }}
   {{ with $group }}
-  <section class="section">
-    <h2 class="group-title"><span class="cat-dot cat-{{ $key }}"></span>{{ $label }}</h2>
-    <div class="repo-grid">
+  <section class="block">
+    <h2 class="dir"><span class="dim">tools/</span>{{ $key }}/ <span class="dim"># {{ index site.Params.categories $key | lower }}</span></h2>
+    <div class="list">
       {{ range . }}{{ partial "tool-card.html" (dict "tool" . "page" (site.GetPage (printf "/tools/%s" .id))) }}{{ end }}
     </div>
   </section>
